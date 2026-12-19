@@ -1,6 +1,7 @@
 {
     "name": "backend",
     "version": "1.0.0",
+    "license": "MIT",
     "description": "Backend API",
     "main": "src/server.js",
     "scripts": {
