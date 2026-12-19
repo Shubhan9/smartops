@@ -5,7 +5,7 @@ import {
     Platform, ScrollView, ActivityIndicator,
 } from 'react-native';
 import { AuthAPI } from '../services/api';
-import { startAutoSync, setAuthToken, setBusinessId } from '../sync/syncEngine';
+import { startAutoSync, setAuthToken, setBusinessId, prepareLocalDbFor } from '../sync/syncEngine';
 import { colors, spacing, radius, font } from '../theme';
 import { saveSession } from '../services/session';
 
@@ -32,6 +32,9 @@ export default function LoginScreen({ onLogin }) {
             } else {
                 res = await AuthAPI.login(phone.trim(), password);
             }
+            // Must run before the first sync: a different shop starts from an
+            // empty local database and a fresh sync cursor.
+            await prepareLocalDbFor(res.business.id);
             await setAuthToken(res.token);
             await setBusinessId(res.business.id);
             await saveSession({ business: res.business, role: res.role || 'owner', staff: res.staff || null });

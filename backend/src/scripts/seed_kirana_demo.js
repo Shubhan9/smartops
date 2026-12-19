@@ -21,7 +21,16 @@ const DAY = 24 * 60 * 60 * 1000;
 const HOUR = 60 * 60 * 1000;
 const IST = 5.5 * HOUR;
 const DAYS = 28;                                  // 2 weeks + the 2 weeks before
-const now = Date.now();
+// The simulation runs up to `now`. Pass --until="2026-11-19 09:30" (IST) or set
+// SEED_UNTIL to end it later, e.g. on the morning of a demo the day after the
+// seed is run, so "today" screens still have bills on demo day.
+function parseIst(s) {
+    const m = /^(\d{4}-\d{2}-\d{2})[ T](\d{1,2}):(\d{2})$/.exec(String(s).trim());
+    if (!m) throw new Error(`--until must look like "2026-11-19 09:30" (IST), got "${s}"`);
+    return Date.parse(`${m[1]}T${m[2].padStart(2, '0')}:${m[3]}:00+05:30`);
+}
+const untilArg = (process.argv.find(a => a.startsWith('--until=')) || '').slice(8) || process.env.SEED_UNTIL;
+const now = untilArg ? parseIst(untilArg) : Date.now();
 const todayIst = Math.floor((now + IST) / DAY) * DAY - IST; // IST midnight, as UTC ms
 
 const dryRun = process.argv.includes('--dry-run');
@@ -291,8 +300,8 @@ function buildData() {
         }
 
         // Footfall.
-        let n = 38 * [1.35, 0.92, 0.95, 0.97, 1.0, 1.08, 1.18][dow] * (0.85 + rand() * 0.3);
-        if (d === 0) n *= Math.min(1, Math.max(0, ((now + IST) % DAY) / DAY - 0.29) / 0.62); // today, only up to now
+        // On the last day the time filter below keeps only bills before `now`.
+        const n = 38 * [1.35, 0.92, 0.95, 0.97, 1.0, 1.08, 1.18][dow] * (0.85 + rand() * 0.3);
         const orderCount = Math.round(n);
         const times = [];
         for (let i = 0; i < orderCount; i++) {
@@ -570,3 +579,6 @@ async function main() {
 if (require.main === module) {
     main().catch(e => { console.error('[kirana] Failed:', e); process.exitCode = 1; });
 }
+
+// seed_demo_api.js reuses the simulation and sends it through the public API.
+module.exports = { buildData, summary, BUSINESS, STAFF, END_AT: now };

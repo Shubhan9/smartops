@@ -1,5 +1,5 @@
 import database from './index';
-import { restoreSession, startAutoSync, getAuthToken } from '../sync/syncEngine';
+import { restoreSession, startAutoSync, getAuthToken, adoptLocalDbOwner } from '../sync/syncEngine';
 import { loadSession, saveSession } from '../services/session';
 import { expireEndedDiscounts } from './actions';
 import { BusinessAPI } from '../services/api';
@@ -13,6 +13,7 @@ export async function initApp() {
     // 1. Restore auth + businessId
     await restoreSession();
     await loadSession();
+    await adoptLocalDbOwner();
 
     // 2. Force DB to initialize (IMPORTANT)
     try {
