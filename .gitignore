@@ -65,3 +65,17 @@ Thumbs.db
 *.swp
 # Vercel CLI project link (local only)
 .vercel/
+
+# =========================
+# LOCAL ONLY (not part of the app)
+# =========================
+# App builds: publish them as GitHub Releases instead
+*.apk
+*.aab
+# Claude Code local settings
+.claude/
+# College coursework and demo-day material
+docs/final-report/
+docs/technical-paper/
+docs/review2-infographics/
+docs/demo/
