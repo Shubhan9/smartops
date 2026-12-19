@@ -1,6 +1,7 @@
 {
   "name": "SmartOps",
   "version": "1.0.0",
+  "license": "MIT",
   "scripts": {
     "android": "expo run:android",
     "ios": "expo run:ios",
