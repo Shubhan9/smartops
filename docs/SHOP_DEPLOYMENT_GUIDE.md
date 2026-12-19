@@ -11,7 +11,7 @@
 3. If Play Protect warns "unrecognised app", tap **More details → Install anyway** (this happens because the app isn't on the Play Store).
 4. Open SmartOps and allow **Camera** when it asks (needed for barcode scanning).
 
-## First-time setup (team member does this with the shopkeeper)
+## First-time setup (do this together with the shopkeeper)
 1. Tap **Register** and enter the shop name, the owner's phone number, a password and the business type.
    - Use the shop's real details. Don't use the demo account (9999999999), because that keeps the pilot data separate.
 2. Add 10–20 of the shop's fast-moving products (scan the barcode or type them in).
