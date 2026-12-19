@@ -59,6 +59,39 @@ export async function refreshPendingStatus() {
     return _status.hasPending;
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// One phone, one shop's data
+//
+// The local database is a copy of ONE shop. WatermelonDB also keeps its sync
+// cursor (lastPulledAt) inside that database. If a different shop signs in on
+// the same phone without a wipe, two things go wrong:
+//   1. the previous shop's products, bills and khata stay on screen, and
+//   2. the first pull uses the previous shop's cursor, so every row of the new
+//      shop that reached the server before that moment is never downloaded
+//      (pages look empty or out of date).
+// So on sign-in we wipe the local copy whenever the shop changes.
+// ─────────────────────────────────────────────────────────────────────────────
+const DB_OWNER_KEY = 'dbOwnerBusinessId';
+
+export async function prepareLocalDbFor(businessId) {
+    const owner = await AsyncStorage.getItem(DB_OWNER_KEY);
+    if (owner !== businessId) {
+        console.log('[session] different shop on this phone, wiping local data');
+        await database.write(() => database.unsafeResetDatabase());
+        await AsyncStorage.removeItem('lastSyncedAt');
+        setStatus({ lastSyncedAt: null, lastError: null, hasPending: false });
+    }
+    await AsyncStorage.setItem(DB_OWNER_KEY, businessId);
+}
+
+// Installs upgraded from an older build were signed in before the owner key
+// existed: the data on the phone is that signed-in shop's, so just record it.
+export async function adoptLocalDbOwner() {
+    if (_businessId && !(await AsyncStorage.getItem(DB_OWNER_KEY))) {
+        await AsyncStorage.setItem(DB_OWNER_KEY, _businessId);
+    }
+}
+
 export function getAuthToken() { return _token; }
 export function getBusinessId() { return _businessId; }
 
